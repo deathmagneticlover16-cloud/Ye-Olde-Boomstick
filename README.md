@@ -11,14 +11,14 @@ A Forge 1.20.1 musket and rifle mod focused on readable, semi-arcade battlefield
 - Rifles use 1 inaccuracy and deal 30 damage, enough to kill a full-health target in full iron armor while leaving stronger armor meaningful.
 - Musket balls play one of eleven positional whizz sounds when passing within four blocks of a player. Each projectile can whizz once per listener.
 - Block impacts are non-destructive but throw seven particles from the struck block and play a short, pitched version of that block's break sound.
-- The bayonet gives the musket 6 total melee damage.
+- The musket bayonet gives 6 total melee damage. The rifle has no melee modifier and punches for the standard 1 damage.
 - Custom translucent drifting smoke grows denser with nearby volleys. Five short-lived sparks appear at the muzzle.
 - Close and distant reports crossfade over the first 40 blocks. At and beyond that threshold, only the distant report remains, with 50% more gain than the previous mix.
 - Close and distant reports each randomly select from four mono recordings and vary by up to 15% in pitch. Recruit volleys spread across at most three ticks, while reports still play immediately without a client queue.
 
 ## Recruits compatibility
 
-Players and Recruits crossbowmen hold an armed firearm in the true two-handed charged-crossbow pose. Armed muskets and rifles use their cocked loaded models while aiming; fired and shoulder states use their matching supplied models. Recruits switch to either firearm for an existing target or strategic-fire position, reload without ammunition, bayonet enemies within two blocks while empty, and shoulder the weapon after 2.5 seconds without an action.
+Players hold an armed main-hand firearm in the true two-handed charged-crossbow pose. Moving it to the offhand shoulders it and disables firing or reloading; taking a previously shouldered firearm from a Recruit no longer leaves the player's main-hand weapon shouldered. Armed muskets and rifles use their cocked loaded models while aiming; fired and shoulder states use their matching supplied models. Recruits switch to either firearm for an existing target or strategic-fire position, reload without ammunition, use the weapon's own melee damage within two blocks while empty, and shoulder it after 2.5 seconds without an action.
 
 Recruits is an optional dependency. Ye Olde Boomstick also runs on its own.
 

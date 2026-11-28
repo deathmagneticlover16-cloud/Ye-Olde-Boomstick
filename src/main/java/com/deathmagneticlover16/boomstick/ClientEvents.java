@@ -2,7 +2,10 @@ package com.deathmagneticlover16.boomstick;
 
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -34,15 +37,19 @@ public final class ClientEvents {
     }
 
     private static void registerFirearmProperties(Item item) {
-            ItemProperties.register(item, BoomstickMod.id("armed"),
-                    (stack, level, entity, seed) -> MusketItem.isArmed(stack) ? 1.0F : 0.0F);
-            ItemProperties.register(item, BoomstickMod.id("reloading"),
-                    (stack, level, entity, seed) -> MusketItem.isReloading(stack) ? 1.0F : 0.0F);
-            ItemProperties.register(item, BoomstickMod.id("aiming"),
-                    (stack, level, entity, seed) -> entity != null && MusketItem.isArmed(stack)
-                            && !MusketItem.isReloading(stack)
-                            && !(stack.hasTag() && stack.getTag().getBoolean("Shouldered")) ? 1.0F : 0.0F);
-            ItemProperties.register(item, BoomstickMod.id("shouldered"),
-                    (stack, level, entity, seed) -> stack.hasTag() && stack.getTag().getBoolean("Shouldered") ? 1.0F : 0.0F);
+        ItemProperties.register(item, BoomstickMod.id("armed"),
+                (stack, level, entity, seed) -> MusketItem.isArmed(stack) ? 1.0F : 0.0F);
+        ItemProperties.register(item, BoomstickMod.id("reloading"),
+                (stack, level, entity, seed) -> MusketItem.isReloading(stack) ? 1.0F : 0.0F);
+        ItemProperties.register(item, BoomstickMod.id("aiming"),
+                (stack, level, entity, seed) -> entity != null && MusketItem.isArmed(stack)
+                        && !MusketItem.isReloading(stack) && !isShouldered(stack, entity) ? 1.0F : 0.0F);
+        ItemProperties.register(item, BoomstickMod.id("shouldered"),
+                (stack, level, entity, seed) -> isShouldered(stack, entity) ? 1.0F : 0.0F);
+    }
+
+    private static boolean isShouldered(ItemStack stack, LivingEntity entity) {
+        if (entity instanceof Player) return entity.getOffhandItem() == stack;
+        return stack.hasTag() && stack.getTag().getBoolean("Shouldered");
     }
 }

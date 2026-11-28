@@ -19,6 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.UseAnim;
@@ -48,26 +49,32 @@ public class MusketItem extends CrossbowItem {
     private final int reloadStageTicks;
     private final float inaccuracy;
     private final float projectileDamage;
+    private final float meleeDamage;
     private final Supplier<SoundEvent> closeReport;
     private final Supplier<SoundEvent> distantReport;
 
     public MusketItem(Properties properties) {
-        this(properties, 300, 10.0F, 24.0F,
+        this(properties, 300, 10.0F, 24.0F, 6.0F,
                 () -> BoomstickMod.MUSKET_FIRE_CLOSE.get(), () -> BoomstickMod.MUSKET_FIRE_DISTANT.get());
     }
 
-    public MusketItem(Properties properties, int reloadDurationTicks, float inaccuracy, float projectileDamage,
+    public MusketItem(Properties properties, int reloadDurationTicks, float inaccuracy, float projectileDamage, float meleeDamage,
                       Supplier<SoundEvent> closeReport, Supplier<SoundEvent> distantReport) {
         super(properties);
         this.reloadDurationTicks = reloadDurationTicks;
         this.reloadStageTicks = reloadDurationTicks / 5;
         this.inaccuracy = inaccuracy;
         this.projectileDamage = projectileDamage;
+        this.meleeDamage = meleeDamage;
         this.closeReport = closeReport;
         this.distantReport = distantReport;
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Bayonet damage", 5.0D, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Bayonet speed", -2.6D, AttributeModifier.Operation.ADDITION));
+        if (meleeDamage > 1.0F) {
+            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Bayonet damage",
+                    meleeDamage - 1.0D, AttributeModifier.Operation.ADDITION));
+            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Bayonet speed",
+                    -2.6D, AttributeModifier.Operation.ADDITION));
+        }
         attributes = builder.build();
     }
 
@@ -76,8 +83,9 @@ public class MusketItem extends CrossbowItem {
         consumer.accept(new IClientItemExtensions() {
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
-                boolean shouldered = stack.hasTag() && stack.getTag().getBoolean("Shouldered");
-                if (isArmed(stack) && !shouldered && !isReloading(stack)) {
+                boolean shouldered = !(entity instanceof Player)
+                        && stack.hasTag() && stack.getTag().getBoolean("Shouldered");
+                if (hand == InteractionHand.MAIN_HAND && isArmed(stack) && !shouldered && !isReloading(stack)) {
                     return HumanoidModel.ArmPose.CROSSBOW_HOLD;
                 }
                 return null;
@@ -86,8 +94,9 @@ public class MusketItem extends CrossbowItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player, InteractionHand hand) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (hand == InteractionHand.OFF_HAND) return InteractionResultHolder.pass(stack);
         if (isArmed(stack)) {
             if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) beginFiring(serverPlayer, hand);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
@@ -132,6 +141,9 @@ public class MusketItem extends CrossbowItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, level, entity, slot, selected);
+        if (entity instanceof Player player && player.getMainHandItem() == stack && stack.hasTag()) {
+            stack.getTag().remove("Shouldered");
+        }
         if (!level.isClientSide && entity instanceof LivingEntity living) {
             if (CrossbowItem.isCharged(stack) != isArmed(stack)) {
                 CrossbowItem.setCharged(stack, isArmed(stack));
@@ -161,6 +173,7 @@ public class MusketItem extends CrossbowItem {
     }
 
     public static void beginFiring(ServerPlayer player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) return;
         ItemStack stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof MusketItem) || !isArmed(stack)
                 || stack.getOrCreateTag().getBoolean(FIRING)
@@ -291,6 +304,10 @@ public class MusketItem extends CrossbowItem {
 
     int getReloadDurationTicks() {
         return reloadDurationTicks;
+    }
+
+    float getMeleeDamage() {
+        return meleeDamage;
     }
 
     private static MusketItem firearm(ItemStack stack) {

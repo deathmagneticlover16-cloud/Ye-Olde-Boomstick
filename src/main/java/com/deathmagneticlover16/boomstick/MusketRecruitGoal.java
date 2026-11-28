@@ -59,7 +59,8 @@ final class MusketRecruitGoal extends Goal {
                 recruit.stopUsingItem();
                 cancelReload(musket);
                 if (bayonetCooldown == 0) {
-                    target.hurt(recruit.damageSources().mobAttack(recruit), 6.0F);
+                    target.hurt(recruit.damageSources().mobAttack(recruit),
+                            ((MusketItem) musket.getItem()).getMeleeDamage());
                     bayonetCooldown = 20;
                 }
             } else if (recruit.level().getGameTime() >= reloadDeadline(musket)) {

@@ -19,9 +19,8 @@ public final class ClientInputEvents {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
 
-        InteractionHand hand = player.getMainHandItem().getItem() instanceof MusketItem
-                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        ItemStack musket = player.getItemInHand(hand);
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+        ItemStack musket = player.getMainHandItem();
         if (!(musket.getItem() instanceof MusketItem) || !MusketItem.isArmed(musket)) return;
 
         BoomstickNetwork.requestFire(hand);

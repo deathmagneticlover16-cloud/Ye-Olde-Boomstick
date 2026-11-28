@@ -28,7 +28,7 @@ public final class BoomstickMod {
 
     public static final RegistryObject<Item> MUSKET = ITEMS.register("musket", () -> new MusketItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> RIFLE = ITEMS.register("rifle", () -> new MusketItem(
-            new Item.Properties().stacksTo(1), 900, 1.0F, 30.0F,
+            new Item.Properties().stacksTo(1), 900, 1.0F, 30.0F, 1.0F,
             () -> BoomstickMod.RIFLE_FIRE_CLOSE.get(), () -> BoomstickMod.RIFLE_FIRE_DISTANT.get()));
     public static final RegistryObject<Item> MUSKET_BALL = ITEMS.register("musket_ball", () -> new Item(new Item.Properties()));
     public static final RegistryObject<EntityType<MusketBall>> MUSKET_BALL_ENTITY = ENTITIES.register("musket_ball",
